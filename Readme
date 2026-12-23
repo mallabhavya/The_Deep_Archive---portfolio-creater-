@@ -1,0 +1,68 @@
+# The Deep Archive
+
+A scroll-driven, story-based portfolio for **Malla Bhavya (Dudu)**, a final-year Computer Science student at BITS Vizag, Visakhapatnam. A girl throws a stone into the sea at dawn. Visitors follow it down through five zones, finding small stories in the water.
+
+> **Status: first draft.** The structure, scroll, cards, cursor, Plain view and PDF export work. The artwork is simple and needs more work (see "Honest notes").
+
+## Concept
+| Zone | Content |
+|---|---|
+| The Shallows | About me (message in a bottle) |
+| The Coral Reef | Skills |
+| The Shipwreck | Projects: BioShield Wallet, Invisible Maze, Group discussion messenger |
+| The Deep Trench | Research: AutoImmuneDX |
+| The Treasure Cove | Contact chest |
+
+## Run locally
+ES modules need a server, so opening `index.html` by double-click will not work.
+
+```
+npx serve .
+```
+Then open the `localhost` address it prints.
+
+## Deploy on Vercel
+1. Push this folder to a GitHub repository.
+2. In Vercel choose **Add New, Project** and import the repository.
+3. Framework preset **Other**. Leave build command and output directory empty.
+4. Deploy. It is a static site, so no other setup is needed.
+
+## Folder structure
+```
+index.html   page shell, SVG filters, library script tags
+style.css    layout, zones, cursor, dialog, Plain view
+js/data.js   ALL content (name, links, zones, stories). Edit here only.
+js/art.js    painted scenery, parallax layers, object icons, fish
+js/intro.js  the girl rig and the intro GSAP timeline
+js/main.js   scroll and depth, cards, cursor, fish movement, modes
+js/pdf.js    PDF export with jsPDF, built from data.js
+```
+
+## How it works
+- **Content:** the page, the Plain view and the PDF are all generated from `data.js`, so a change there updates all three.
+- **Painted look:** SVG `feTurbulence` plus `feDisplacementMap` wobble the edges, `feGaussianBlur` softens clouds, and a fixed grain overlay (multiply blend) adds paper texture. Randomness is seeded, so brushwork is the same on every reload.
+- **The girl:** nested SVG groups (thigh, then shin, and so on), each rotated about its joint with GSAP `svgOrigin`. Because the groups are nested, moving a thigh carries the whole leg.
+- **Intro timeline:** one GSAP timeline walks her in, waves ("Hi!"), crouches to pick up the stone, walks to the water, throws, and ends with a ripple. Page scroll is locked until it finishes or is skipped. The stone is a separate object, hidden in the hand and then animated along a parabola.
+- **Descent:** scroll progress (0 to 1 below the shore) drives the background colour, the depth meter (0 to 10,900 m), sun-ray fade and the parallax layer offsets. Lenis gives smooth scrolling.
+- **Cursor:** after the throw (or on skip) the system cursor hides and a stone follows the pointer, with more lag below the surface. Ripples at the surface, bubbles deeper. It is off on touch devices and while a card is open or Plain view is on.
+- **Fish:** each moves along a sine path, faces its direction, and shifts away from the cursor. Fewer on mobile; off-screen fish are skipped.
+- **Cards:** every object is a real `<button>` that opens a native `<dialog>`, so keyboard and focus handling come from the browser.
+- **PDF:** jsPDF writes real text and clickable links (no screenshots) and saves `Malla-Bhavya-Portfolio.pdf`.
+- **Accessibility:** `prefers-reduced-motion` skips the intro and motion, and **Plain view** shows everything as a simple list.
+
+## Customise first
+1. Check your GitHub and LinkedIn links in `js/data.js`.
+2. Add live-demo and repository URLs at the TODO in `js/data.js`.
+3. Rewrite the short stories in your own words.
+
+## Honest notes
+- The artwork is original, generated in code, and **inspired by hand-painted animation background art**. It does not copy any existing film or character.
+- Code-drawn art cannot be truly realistic. The girl is a stylised figure, not a photoreal one, and the scenery is much simpler than a painted film background.
+- **Not yet built:** named fish species and flocking, fish fact cards, caustics and marine snow, the full wreck and reef scenes, and a separate fish and cursor module.
+- To use painted or generated images later, replace the groups in `art.js` and `intro.js` with transparent PNG layers (one per body part for the girl) and keep the same pivots.
+
+## Credits
+- [GSAP 3.12.5](https://gsap.com) (cdnjs)
+- [Lenis 1.1.14](https://github.com/darkroomengineering/lenis) (jsDelivr)
+- [jsPDF 2.5.1](https://github.com/parallax/jsPDF) (cdnjs)
+- Fonts: Caveat and Cormorant Garamond (Google Fonts, SIL Open Font License)
